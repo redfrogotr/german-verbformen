@@ -1,3 +1,4 @@
+import importedMeanings from "./english-meanings.json";
 import importedVerbs from "./wordhoard-present.json";
 
 export const pronouns = ["ich", "du", "er/sie/es", "wir", "ihr", "sie/Sie"] as const;
@@ -7,7 +8,7 @@ export type VerbTag = "regular" | "irregular" | "modal" | "separable" | "reflexi
 
 export type Verb = {
   infinitive: string;
-  meaning?: string;
+  meaning: string;
   level: Level;
   auxiliary?: "haben" | "sein";
   tags: VerbTag[];
@@ -105,20 +106,46 @@ const curatedVerbs: Verb[] = [
   verb("ziehen", "to pull, to move", "B1", "sein", ["irregular"], ["ziehe", "ziehst", "zieht", "ziehen", "zieht", "ziehen"], "Wir ziehen im Mai nach Bonn.", "We are moving to Bonn in May."),
   verb("schreiben", "to write", "B1", "haben", ["irregular"], ["schreibe", "schreibst", "schreibt", "schreiben", "schreibt", "schreiben"], "Sie schreibt eine E-Mail.", "She is writing an email."),
   verb("antworten", "to answer", "B1", "haben", ["regular"], ["antworte", "antwortest", "antwortet", "antworten", "antwortet", "antworten"], "Warum antwortest du nicht?", "Why are you not answering?"),
+  verb("sich anmelden", "to register, to sign up", "A2", "haben", ["separable", "reflexive", "regular"], ["melde mich an", "meldest dich an", "meldet sich an", "melden uns an", "meldet euch an", "melden sich an"], "Ich melde mich für den Kurs an.", "I am signing up for the course."),
+  verb("sich vorstellen", "to introduce oneself", "A1", "haben", ["separable", "reflexive", "regular"], ["stelle mich vor", "stellst dich vor", "stellt sich vor", "stellen uns vor", "stellt euch vor", "stellen sich vor"], "Ich stelle mich kurz vor.", "I'll briefly introduce myself."),
+  verb("sich bewerben", "to apply for a job or position", "B1", "haben", ["reflexive", "irregular"], ["bewerbe mich", "bewirbst dich", "bewirbt sich", "bewerben uns", "bewerbt euch", "bewerben sich"], "Sie bewirbt sich um eine Stelle.", "She is applying for a job."),
+  verb("sich beschweren", "to complain", "B1", "haben", ["reflexive", "regular"], ["beschwere mich", "beschwerst dich", "beschwert sich", "beschweren uns", "beschwert euch", "beschweren sich"], "Er beschwert sich über den Lärm.", "He is complaining about the noise."),
+  verb("sich erkundigen", "to inquire, to ask for information", "B1", "haben", ["reflexive", "regular"], ["erkundige mich", "erkundigst dich", "erkundigt sich", "erkundigen uns", "erkundigt euch", "erkundigen sich"], "Ich erkundige mich nach den Öffnungszeiten.", "I'll ask about the opening hours."),
+  verb("sich verlaufen", "to get lost on foot", "B1", "haben", ["reflexive", "irregular"], ["verlaufe mich", "verläufst dich", "verläuft sich", "verlaufen uns", "verlauft euch", "verlaufen sich"], "Verläufst du dich hier oft?", "Do you often get lost here?"),
 ];
 
 const curatedInfinitives = new Set(curatedVerbs.map((entry) => entry.infinitive));
+const englishMeanings: Record<string, string> = importedMeanings;
+const reflexiveInfinitives = new Set([
+  "ausruhen", "bedanken", "beeilen", "benehmen", "erholen", "schämen", "verlieben", "weigern",
+]);
+export const reflexivePronouns = ["mich", "dich", "sich", "uns", "euch", "sich"] as const;
+
 const additionalVerbs = importedVerbs.flatMap<Verb>((row) => {
   const [infinitive, level, ich, du, er, wir, ihr, sie] = row;
   if (curatedInfinitives.has(infinitive) || (level !== "A1" && level !== "A2" && level !== "B1")) {
     return [];
   }
 
+  const isReflexive = reflexiveInfinitives.has(infinitive);
+  const tags: VerbTag[] = wir.includes(" ") ? ["separable"] : [];
+  if (isReflexive) tags.push("reflexive");
+
+  function withReflexive(form: string, index: number) {
+    if (!isReflexive) return form;
+    const [main, prefix] = form.split(" ");
+    return prefix ? `${main} ${reflexivePronouns[index]} ${prefix}` : `${main} ${reflexivePronouns[index]}`;
+  }
+
   return [{
-    infinitive,
+    infinitive: isReflexive ? `sich ${infinitive}` : infinitive,
+    meaning: englishMeanings[infinitive],
     level,
-    forms: [ich, du, er, wir, ihr, sie],
-    tags: wir.includes(" ") ? ["separable"] : [],
+    forms: [
+      withReflexive(ich, 0), withReflexive(du, 1), withReflexive(er, 2),
+      withReflexive(wir, 3), withReflexive(ihr, 4), withReflexive(sie, 5),
+    ],
+    tags,
   }];
 });
 

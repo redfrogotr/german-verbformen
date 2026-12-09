@@ -1,6 +1,6 @@
 """Extract German present indicative forms from a Wordhoard v0.1.0 CSV archive.
 
-Usage: python3 scripts/import-wordhoard.py wordhoard-csv-v0.1.0.zip
+Usage: python3 scripts/import-wordhoard.py wordhoard-csv-v0.1.0.zip kaikki-german-verbs.jsonl
 """
 
 import csv
@@ -13,7 +13,13 @@ from zipfile import ZipFile
 
 
 # A small set of common readings where the source has ambiguous prefix evidence.
-PREFIX_OVERRIDES = {"wiederholen": "", "zunehmen": "zu", "kaputtgehen": "kaputt"}
+PREFIX_OVERRIDES = {
+    "wiederholen": "", "überlegen": "", "durchschauen": "",
+    "zunehmen": "zu", "kaputtgehen": "kaputt", "stattfinden": "statt",
+}
+
+# Frequency-derived levels can mistake rare senses or specialist terms for basic verbs.
+FALLBACK_EXCLUSIONS = {"amtshandeln", "berühmen", "blaken", "heuen"}
 
 
 def present_forms(lemma, raw_forms):
@@ -71,18 +77,54 @@ def present_forms(lemma, raw_forms):
     return forms
 
 
-def main(archive):
+def wiktionary_forms(source, needed):
+    results = {}
+    with open(source, encoding="utf-8") as file:
+        for line in file:
+            entry = json.loads(line)
+            lemma = entry.get("word")
+            if lemma not in needed or lemma in results or entry.get("pos") != "verb":
+                continue
+            if not any(
+                sense.get("glosses") and not sense.get("form_of") and not sense.get("alt_of")
+                and not (set(sense.get("tags", [])) & {"archaic", "obsolete", "nonstandard"})
+                for sense in entry.get("senses", [])
+            ):
+                continue
+            forms = {}
+            for item in entry.get("forms", []):
+                tags = frozenset(item.get("tags", []))
+                if {"present", "indicative"} <= tags and re.fullmatch(r"[a-zäöüß]+(?: [a-zäöüß]+)?", item["form"]):
+                    forms.setdefault(tags, item["form"])
+            ordered = [
+                forms.get(frozenset(("present", "indicative", number, person)))
+                for number in ("singular", "plural")
+                for person in ("first-person", "second-person", "third-person")
+            ]
+            if all(ordered):
+                results[lemma] = ordered
+    return results
+
+
+def main(archive, wiktionary):
     entries = {}
+    missing = {}
     with ZipFile(archive) as source, source.open("wordhoard-de.csv") as data:
         for row in csv.DictReader(io.TextIOWrapper(data, encoding="utf-8")):
             lemma, level = row["lemma"], row["cefr_estimate"]
             if row["pos"] != "VERB" or level not in {"A1", "A2", "B1"}:
                 continue
-            if not re.fullmatch(r"[a-zäöüß]+(?:en|eln|ern)", lemma):
+            if lemma != "tun" and not re.fullmatch(r"[a-zäöüß]+(?:en|eln|ern)", lemma):
                 continue
             forms = present_forms(lemma, row["forms"])
             if forms:
                 entries.setdefault(lemma, [lemma, level, *forms])
+            else:
+                missing.setdefault(lemma, level)
+
+    fallback = missing.keys() - entries.keys() - FALLBACK_EXCLUSIONS
+    for lemma, forms in wiktionary_forms(wiktionary, fallback).items():
+        entries[lemma] = [lemma, missing[lemma], *forms]
 
     output = Path(__file__).resolve().parents[1] / "src/data/wordhoard-present.json"
     rows = (json.dumps(row, ensure_ascii=False) for row in entries.values())
@@ -91,4 +133,4 @@ def main(archive):
 
 
 if __name__ == "__main__":
-    main(sys.argv[1])
+    main(*sys.argv[1:])

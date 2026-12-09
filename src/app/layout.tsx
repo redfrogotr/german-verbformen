@@ -3,9 +3,9 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Wortwerk — German verbs in the present tense",
+  title: "Wortwerk — German verb conjugations",
   description:
-    "Search essential A1–B1 German verbs and learn every present-tense form with clear examples.",
+    "Search German verbs from A1 to B1 and learn their Präsens and Perfekt forms.",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

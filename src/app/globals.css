@@ -247,7 +247,9 @@ button { color: inherit; }
   color: var(--ink-soft);
   font-size: .85rem;
 }
-.detail-header + .conjugation-wrap { margin-top: 1.75rem; }
+.perfect-summary { margin: 1.25rem 0 1.5rem; color: var(--ink-soft); }
+.perfect-summary strong { margin-inline-start: .35rem; color: var(--blue-dark); }
+.tense-title { margin: 0 0 .6rem; font-family: Georgia, serif; font-size: 1.3rem; }
 .verb-list-item {
   width: 100%;
   display: grid;
@@ -321,7 +323,8 @@ button { color: inherit; }
 }
 
 @media (max-width: 760px) {
-  .site-header { min-height: 4rem; padding-inline: 1.25rem; }
+  .site-header { min-height: 4rem; gap: .5rem; padding-inline: 1rem; }
+  .edition-label { font-size: .72rem; white-space: nowrap; }
   .explorer { width: calc(100% - 1.25rem); margin-block: 0.75rem; padding: 1rem; }
   .search-heading { align-items: start; flex-direction: column; gap: .5rem; }
   .search-heading > p { text-align: left; }

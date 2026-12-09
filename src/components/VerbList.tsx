@@ -46,7 +46,7 @@ export function VerbList({ results, selected, onSelect, hasLevels }: VerbListPro
             <span className={`level-dot level-${verb.level.toLowerCase()}`}>{verb.level}</span>
             <span className="verb-list-copy">
               <strong>{verb.infinitive}</strong>
-              {verb.meaning && <small>{verb.meaning}</small>}
+              <small>{verb.meaning}</small>
             </span>
             <CornerDownRight size={18} aria-hidden="true" />
           </button>

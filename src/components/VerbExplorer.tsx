@@ -47,7 +47,7 @@ export function VerbExplorer() {
     <section className="explorer" id="verbs" aria-labelledby="explorer-title">
       <div className="search-heading">
         <h1 id="explorer-title">Verb search</h1>
-        <p>Search {verbs.length.toLocaleString("en")} German verbs by infinitive or present-tense form. English meanings are available for selected verbs.</p>
+        <p>Search {verbs.length.toLocaleString("en")} German verbs by infinitive, conjugated form, or English meaning.</p>
       </div>
 
       <div className="search-shell">
@@ -58,7 +58,7 @@ export function VerbExplorer() {
           type="search"
           value={query}
           onChange={(event) => setQuery(event.target.value)}
-          placeholder="Try machen, machst, or ‘to make’"
+          placeholder="Try machen, machst, or gemacht"
           autoComplete="off"
         />
         {query && (
